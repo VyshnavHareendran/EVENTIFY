@@ -1,0 +1,91 @@
+EVENTIFY+ PROJECT RECORD
+Last updated: 2026-05-03
+Repository: D:\MCAMainProject\EVENTIFY\eventify
+
+1. Executive Summary
+EVENTIFY+ is a full-stack event management platform built with a Flutter frontend and a FastAPI backend.
+It supports role-based user flows (student, outsider, staff, admin), event lifecycle operations, recommendations,
+attendance verification, analytics, and reminder notifications.
+
+2. Current Architecture
+- Frontend: Flutter app (`lib/`) with role-aware navigation and Firebase Auth integration.
+- Backend: FastAPI app (`backend/app/`) under versioned prefix `/api/v1`.
+- Data Mode:
+  - `USE_MOCK_DATA=true`: in-memory repositories for local/dev fallback.
+  - `USE_MOCK_DATA=false`: Firestore-backed repositories.
+- Auth/Security:
+  - Firebase ID token validation in secured mode.
+  - Role-based access control for privileged endpoints.
+  - Auth-sensitive rate limiting (`AUTH_RATE_LIMIT_PER_MINUTE`).
+  - Optional Redis-backed distributed limiter (`REDIS_URL`) with memory fallback.
+  - Structured logging + optional audit sink (`AUDIT_LOG_PATH`, `LOG_LEVEL`).
+
+3. Implemented Features
+- Authentication and role-based app access.
+- Event listing/detail and admin event creation.
+- Registration with duplicate/capacity protection.
+- Attendance marking with guardrails and validation.
+- Recommendation endpoint with user-scoped access control.
+- Device token registration and admin reminder dispatch.
+- Admin dashboard and attendance CSV export.
+- Docker profile for backend + Redis runtime.
+
+4. API Surface (Current)
+- `GET /api/v1/health`
+- `GET /api/v1/content/home`
+- `GET /api/v1/events`
+- `GET /api/v1/events/{event_id}`
+- `POST /api/v1/events` (admin)
+- `POST /api/v1/registrations`
+- `GET /api/v1/registrations`
+- `POST /api/v1/registrations/attendance` (staff/admin)
+- `GET /api/v1/recommendations/users/{user_id}/events`
+- `POST /api/v1/notifications/tokens`
+- `POST /api/v1/notifications/reminders/dispatch` (admin)
+- `GET /api/v1/analytics/dashboard` (admin)
+- `GET /api/v1/analytics/attendance/export` (admin)
+
+5. Testing and Verification Status
+Executed on 2026-05-03:
+- Backend tests: `python -m pytest -q tests -p no:cacheprovider`
+  - Result: 11 passed.
+- Frontend tests/analyze:
+  - `flutter test` and `flutter analyze` were attempted but timed out in this environment,
+    so no fresh pass/fail evidence is recorded here.
+
+6. Review Notes (Current Repository Snapshot)
+- Core backend path appears stable from automated backend tests.
+- Security controls for privileged routes are implemented and tested.
+- CI workflow exists under `.github/workflows/ci.yml`.
+- Repository currently contains many staged/unstaged code updates outside this file;
+  this record update intentionally only documents and refreshes `record.txt`.
+
+7. Deployment/Run Reference
+Frontend:
+1. `cd eventify`
+2. `flutter pub get`
+3. `flutter run --dart-define=API_BASE_URL=http://<YOUR_PC_IP>:8000/api/v1/`
+
+Backend (local):
+1. `cd eventify\backend`
+2. `./venv/Scripts/python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000`
+
+Backend (docker):
+1. `cd eventify`
+2. `docker compose up --build`
+
+8. Important Files
+- Frontend entry: `lib/src/app.dart`
+- API client: `lib/src/core/network/app_api_service.dart`
+- Admin UI: `lib/src/features/admin/presentation/admin_screen.dart`
+- Attendance UI: `lib/src/features/attendance/presentation/attendance_screen.dart`
+- Backend entry: `backend/app/main.py`
+- Event routes: `backend/app/api/routes/events.py`
+- Registration service: `backend/app/services/registration_service.py`
+- Notification service: `backend/app/services/notification_service.py`
+
+9. References
+- README: `README.md`
+- Backend README: `backend/README.md`
+- Functional docs: `docs/PROJECT_FUNCTIONALITIES.md`
+- Firebase setup: `FIREBASE_SETUP.md`
